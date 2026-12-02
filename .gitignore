@@ -1,8 +1,38 @@
+# Secrets and local env
+.env
+.env.local
+*.pem
+*.key
+secrets/
+
+# Python
 .venv/
 __pycache__/
 *.py[cod]
-.env
-.DS_Store
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 build/
 dist/
+
+# Data volumes (persist locally, never commit contents)
+data/**
+!data/**/.gitkeep
+
+# Backups
+backups/
+*.tar.gz
+
+# Docker override (local GPU / custom ports)
+docker-compose.override.yml
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# PlatformIO / firmware leftovers
 .pio/

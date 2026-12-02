@@ -1,0 +1,251 @@
+# YBY Core — Fase 1
+# Local-first stack. Portas apenas em 127.0.0.1. Não exponha à internet.
+#
+# Uso:
+#   ./scripts/install.sh
+#   ./scripts/start.sh              # inclui pesquisa (perfil research / Vane)
+#   ./scripts/start.sh --private    # modo privado total (sem Vane / sem web search)
+#
+# Serviços de apoio exigidos pelas docs oficiais:
+#   - SurrealDB  → Open Notebook
+#   - Qdrant     → Mem0 local (Ollama)
+
+name: yby-core
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: yby-ollama
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OLLAMA_HOST_PORT:-11434}:11434"
+    volumes:
+      - ./data/ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+      OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-1}
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-1}
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-4096}
+    networks:
+      - yby-backend
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: yby-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SEARXNG_HOST_PORT:-8080}:8080"
+    volumes:
+      - ./config/searxng:/etc/searxng:rw
+    environment:
+      SEARXNG_BASE_URL: ${SEARXNG_BASE_URL:-http://127.0.0.1:8080/}
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env}
+    networks:
+      - yby-backend
+    # Imagem mínima: healthcheck via wget interno do Alpine/base
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: yby-open-webui
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+      searxng:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${OPEN_WEBUI_PORT:-3000}:8080"
+    volumes:
+      - ./data/open-webui:/app/backend/data
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      ENABLE_OLLAMA_API: ${ENABLE_OLLAMA_API:-true}
+      WEBUI_AUTH: ${WEBUI_AUTH:-true}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?Set WEBUI_SECRET_KEY in .env}
+      DEFAULT_MODELS: ${DEFAULT_MODELS:-qwen2.5:3b-instruct-q4_K_M}
+      ENABLE_WEB_SEARCH: ${ENABLE_WEB_SEARCH:-true}
+      WEB_SEARCH_ENGINE: ${WEB_SEARCH_ENGINE:-searxng}
+      WEB_SEARCH_RESULT_COUNT: ${WEB_SEARCH_RESULT_COUNT:-3}
+      WEB_SEARCH_CONCURRENT_REQUESTS: ${WEB_SEARCH_CONCURRENT_REQUESTS:-10}
+      SEARXNG_QUERY_URL: ${SEARXNG_QUERY_URL:-http://searxng:8080/search}
+    networks:
+      - yby-frontend
+      - yby-backend
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # Perfil "research": omitido em ./scripts/start.sh --private
+  vane:
+    profiles: ["research"]
+    image: itzcrazykns1337/vane:slim-latest
+    container_name: yby-vane
+    restart: unless-stopped
+    depends_on:
+      searxng:
+        condition: service_started
+      ollama:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${VANE_PORT:-3001}:3000"
+    volumes:
+      - ./data/vane:/home/vane/data
+    environment:
+      SEARXNG_API_URL: ${SEARXNG_API_URL:-http://searxng:8080}
+    networks:
+      - yby-frontend
+      - yby-backend
+
+  surrealdb:
+    image: surrealdb/surrealdb:v2
+    container_name: yby-surrealdb
+    user: root
+    restart: unless-stopped
+    command:
+      [
+        "start",
+        "--log",
+        "info",
+        "--user",
+        "${SURREAL_USER:-root}",
+        "--pass",
+        "${SURREAL_PASSWORD:?Set SURREAL_PASSWORD in .env}",
+        "rocksdb:/mydata/mydatabase.db",
+      ]
+    ports:
+      - "127.0.0.1:${SURREAL_HOST_PORT:-8000}:8000"
+    volumes:
+      - ./data/surrealdb:/mydata
+    environment:
+      SURREAL_EXPERIMENTAL_GRAPHQL: "true"
+    networks:
+      - yby-backend
+
+  open-notebook:
+    image: lfnovo/open_notebook:v1-latest
+    container_name: yby-open-notebook
+    restart: unless-stopped
+    depends_on:
+      surrealdb:
+        condition: service_started
+      ollama:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OPEN_NOTEBOOK_UI_PORT:-8502}:8502"
+      - "127.0.0.1:${OPEN_NOTEBOOK_API_PORT:-5055}:5055"
+    volumes:
+      - ./data/open-notebook:/app/data
+    environment:
+      OPEN_NOTEBOOK_ENCRYPTION_KEY: ${OPEN_NOTEBOOK_ENCRYPTION_KEY:?Set OPEN_NOTEBOOK_ENCRYPTION_KEY in .env}
+      OPEN_NOTEBOOK_PASSWORD: ${OPEN_NOTEBOOK_PASSWORD:-}
+      SURREAL_URL: ${SURREAL_URL:-ws://surrealdb:8000/rpc}
+      SURREAL_USER: ${SURREAL_USER:-root}
+      SURREAL_PASSWORD: ${SURREAL_PASSWORD:?Set SURREAL_PASSWORD in .env}
+      SURREAL_NAMESPACE: ${SURREAL_NAMESPACE:-open_notebook}
+      SURREAL_DATABASE: ${SURREAL_DATABASE:-open_notebook}
+    networks:
+      - yby-frontend
+      - yby-backend
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: yby-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QDRANT_HOST_PORT:-6333}:6333"
+    volumes:
+      - ./data/qdrant:/qdrant/storage
+    networks:
+      - yby-backend
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  mem0:
+    build:
+      context: ./config/mem0
+      dockerfile: Dockerfile
+    image: yby-mem0:local
+    container_name: yby-mem0
+    restart: unless-stopped
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${MEM0_HOST_PORT:-8888}:8000"
+    volumes:
+      - ./data/mem0:/app/history
+      - ./config/mem0/config.json:/app/config.json:ro
+    environment:
+      MEM0_API_KEY: ${MEM0_API_KEY:?Set MEM0_API_KEY in .env}
+      MEM0_HISTORY_DB_PATH: ${MEM0_HISTORY_DB_PATH:-/app/history/history.db}
+      MEM0_CONFIG_PATH: /app/config.json
+      OLLAMA_BASE_URL_INTERNAL: ${OLLAMA_BASE_URL_INTERNAL:-http://ollama:11434}
+      QDRANT_HOST: ${QDRANT_HOST:-qdrant}
+      QDRANT_PORT: ${QDRANT_PORT:-6333}
+      MEM0_COLLECTION_NAME: ${MEM0_COLLECTION_NAME:-yby_memories}
+      MEM0_LLM_MODEL: ${MEM0_LLM_MODEL:-qwen2.5:3b-instruct-q4_K_M}
+      MEM0_EMBEDDER_MODEL: ${MEM0_EMBEDDER_MODEL:-nomic-embed-text}
+      MEM0_EMBEDDING_DIMS: ${MEM0_EMBEDDING_DIMS:-768}
+    networks:
+      - yby-backend
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: yby-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${N8N_HOST_PORT:-5678}:5678"
+    volumes:
+      - ./data/n8n:/home/node/.n8n
+    environment:
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: ${N8N_PORT:-5678}
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-false}
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-America/Sao_Paulo}
+      TZ: ${TZ:-America/Sao_Paulo}
+    networks:
+      - yby-frontend
+      - yby-backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  yby-frontend:
+    name: yby-frontend
+    driver: bridge
+  yby-backend:
+    name: yby-backend
+    driver: bridge

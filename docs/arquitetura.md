@@ -1,0 +1,65 @@
+# Arquitetura — YBY Core (Fase 1)
+
+Princípio: **Function over Form**. Local-first, modular, privado.
+
+## Visão geral
+
+```text
+Usuário (navegador na LAN / localhost)
+        │
+        ├─ Open WebUI        chat + histórico curto
+        ├─ Vane              pesquisa com citações (perfil research)
+        ├─ Open Notebook     base de conhecimento / RAG de docs
+        └─ n8n               automações (mãos)
+                │
+        ┌───────┴────────┐
+        │   yby-backend  │
+        │ Ollama         │
+        │ SearXNG        │
+        │ Mem0 + Qdrant  │  ← memória pessoal (NÃO é RAG)
+        │ SurrealDB      │  ← DB do Open Notebook
+        └────────────────┘
+```
+
+O orquestrador FastAPI/LangGraph em `app/` permanece no repositório para
+fases futuras; **não** faz parte do Compose da Fase 1.
+
+## Separação de memórias
+
+| Tipo | Onde | O que guarda |
+|---|---|---|
+| Curto prazo | Open WebUI | Conversa atual e histórico recente |
+| Longo prazo pessoal | Mem0 (+ Qdrant) | Preferências, fatos, projetos, decisões |
+| Conhecimento / RAG | Open Notebook (+ SurrealDB) | PDFs, páginas, notas técnicas, fontes |
+| Operacional | n8n | Tarefas, lembretes, automações, eventos |
+
+**Regra de ouro:** Mem0 ≠ Open Notebook. Ver [ADR 0001](adr/0001-mem0-nao-e-rag.md).
+
+## Redes Docker
+
+- `yby-frontend` — UIs
+- `yby-backend` — Ollama, SearXNG, Mem0, Qdrant, SurrealDB
+- Serviços de UI que precisam do núcleo entram nas duas redes
+
+## Portas (somente 127.0.0.1)
+
+| Serviço | URL local |
+|---|---|
+| Open WebUI | http://127.0.0.1:3000 |
+| Vane | http://127.0.0.1:3001 |
+| Open Notebook | http://127.0.0.1:8502 |
+| Open Notebook API | http://127.0.0.1:5055 |
+| n8n | http://127.0.0.1:5678 |
+| SearXNG | http://127.0.0.1:8080 |
+| Ollama | http://127.0.0.1:11434 |
+| Mem0 API | http://127.0.0.1:8888 |
+| Qdrant | http://127.0.0.1:6333 |
+| SurrealDB | http://127.0.0.1:8000 |
+
+## Modo privado total
+
+Ver [ADR 0005](adr/0005-modo-privado-total.md) e [seguranca.md](seguranca.md).
+
+## Wearable
+
+O ESP32 será cliente fino. Ver [ADR 0006](adr/0006-wearable-cliente-fino.md).

@@ -1,56 +1,105 @@
 # YBY Core
 
-YBY Core é o orquestrador unificado do ecossistema YBY.
+Assistente pessoal de IA **local-first**, modular e privado.
+A Fase 1 entrega o **cérebro em Docker Compose** no seu PC ou mini-PC.
 
-Ele conecta IA local, nuvem, ferramentas de desenvolvimento, MQTT, memória vetorial e firmware ESP32 em um único fluxo controlado por LangGraph.
+Princípio: **Function over Form**.
 
-## Arquitetura
+## O que sobe na Fase 1
 
-```text
-Usuário / Wearable / Dashboard
-            ↓
-        FastAPI
-            ↓
-      YBY Core
-LangGraph + Pydantic AI
-            ↓
-      MCP Tool Router
- ┌──────────┼──────────┐
- │          │          │
-Ollama     Qdrant    OpenRouter
-PlatformIO PostgreSQL Gemini
-Docker     MQTT      Perplexity
+| Serviço | Função | URL local |
+|---|---|---|
+| Ollama | LLMs locais | http://127.0.0.1:11434 |
+| Open WebUI | Chat principal | http://127.0.0.1:3000 |
+| SearXNG | Busca privada | http://127.0.0.1:8080 |
+| Vane | Pesquisa com citações | http://127.0.0.1:3001 |
+| Open Notebook | Base de conhecimento / RAG | http://127.0.0.1:8502 |
+| Mem0 | Memória pessoal (não é RAG) | http://127.0.0.1:8888 |
+| n8n | Automações (mãos do YBY) | http://127.0.0.1:5678 |
+
+Apoio oficial: **Qdrant** (Mem0) e **SurrealDB** (Open Notebook).
+
+> **Aviso:** não exponha essas portas diretamente à internet. Use só localhost/LAN
+> confiável. Acesso remoto seguro fica para a Fase 7 (VPN).
+
+## Início rápido
+
+```bash
+./scripts/install.sh
+./scripts/start.sh
+./scripts/healthcheck.sh
+# Esperado: 10 ok (com Vane) ou 9 ok + 1 skip (modo privado)
 ```
 
-## Requisitos
+Baixe os modelos:
 
-- Python 3.11+
-- Ollama rodando em `http://localhost:11434`
-- Qdrant opcional
-- Mosquitto opcional
-- PlatformIO opcional
+```bash
+docker compose exec ollama ollama pull qwen2.5:3b-instruct-q4_K_M
+docker compose exec ollama ollama pull nomic-embed-text
+```
 
-## Instalação
+### Modo privado total
+
+Sem pesquisa web, sem Vane, só modelos locais:
+
+```bash
+./scripts/start.sh --private
+```
+
+### Parar / atualizar / backup
+
+```bash
+./scripts/stop.sh
+./scripts/update.sh
+./scripts/backup.sh --stop-stack
+```
+
+## Decisões importantes
+
+- [Mem0 ≠ RAG](docs/adr/0001-mem0-nao-e-rag.md)
+- [Open Notebook = KB](docs/adr/0002-open-notebook-kb.md)
+- [n8n = mãos](docs/adr/0003-n8n-como-maos.md)
+- [Vane + SearXNG](docs/adr/0004-vane-searxng.md)
+- [Modo privado total](docs/adr/0005-modo-privado-total.md)
+- [Wearable cliente fino](docs/adr/0006-wearable-cliente-fino.md)
+
+## Documentação
+
+- [Arquitetura](docs/arquitetura.md)
+- [Instalação](docs/instalacao.md)
+- [Modelos](docs/modelos.md)
+- [Segurança](docs/seguranca.md)
+- [Backup](docs/backup.md)
+- [Roadmap](docs/roadmap.md)
+- Docs de produto (watch/voice): [docs/yby-product-brief-v0.1.md](docs/yby-product-brief-v0.1.md), [docs/yby-os-architecture-v0.2.md](docs/yby-os-architecture-v0.2.md), [docs/yby-voice-v0.1.md](docs/yby-voice-v0.1.md)
+
+## n8n — importar workflows
+
+Na Fase 1 a pasta `config/n8n/workflows/` está reservada.
+Quando houver JSONs (Fase 4): Open WebUI não se aplica — abra o n8n →
+**Import from File** → selecione o JSON. Credenciais só na UI.
+
+## Orquestrador FastAPI (`app/`)
+
+O código LangGraph/FastAPI existente permanece para evolução futura.
+Não faz parte do Compose da Fase 1. Para experimentá-lo:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env   # se ainda não existir stack .env, use o exemplo legado com cuidado
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-## Teste
+## GPU NVIDIA (opcional)
 
 ```bash
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Leia o README e explique a arquitetura."}'
+cp docker-compose.override.yml.example docker-compose.override.yml
+./scripts/start.sh
 ```
 
-## Segurança
+## Licença e contribuição
 
-- Acesso a arquivos restrito à pasta `~/yby`.
-- Portas locais apenas.
-- Dados sensíveis devem usar Ollama local.
-- Ações destrutivas exigem aprovação humana.
+Projeto em evolução gradual. Prefira mudanças pequenas, testáveis e documentadas
+com ADR quando a decisão for estrutural.

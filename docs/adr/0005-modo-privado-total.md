@@ -1,7 +1,7 @@
 # ADR 0005 — Modo privado total
 
 - Status: Aceito
-- Data: 2026-04-02
+- Data: 2026-12-02
 - Fase: 1
 
 ## Contexto

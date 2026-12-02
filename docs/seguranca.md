@@ -6,7 +6,7 @@
 2. **Sem exposição direta à internet** — sem Traefik/Caddy público nesta fase.
 3. **Segredos só no `.env`** — nunca no Git.
 4. **Auth ligado** no Open WebUI (`WEBUI_AUTH=true`).
-5. **Mem0** exige header `X-API-Key` quando `MEM0_API_KEY` está definido.
+5. **Mem0** exige `MEM0_API_KEY` não vazio e header `X-API-Key` em toda operação.
 
 ## Modo privado total
 

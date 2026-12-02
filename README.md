@@ -28,6 +28,7 @@ Apoio oficial: **Qdrant** (Mem0) e **SurrealDB** (Open Notebook).
 ./scripts/install.sh
 ./scripts/start.sh
 ./scripts/healthcheck.sh
+# Esperado: 10 ok (com Vane) ou 9 ok + 1 skip (modo privado)
 ```
 
 Baixe os modelos:
@@ -50,7 +51,7 @@ Sem pesquisa web, sem Vane, só modelos locais:
 ```bash
 ./scripts/stop.sh
 ./scripts/update.sh
-./scripts/backup.sh
+./scripts/backup.sh --stop-stack
 ```
 
 ## Decisões importantes

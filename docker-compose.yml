@@ -14,7 +14,7 @@ name: yby-core
 
 services:
   ollama:
-    image: ollama/ollama:latest
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.19}
     container_name: yby-ollama
     restart: unless-stopped
     ports:
@@ -36,7 +36,7 @@ services:
       start_period: 40s
 
   searxng:
-    image: searxng/searxng:latest
+    image: ${SEARXNG_IMAGE:-searxng/searxng:2026.12.1-21ec6283b}
     container_name: yby-searxng
     restart: unless-stopped
     ports:
@@ -57,7 +57,7 @@ services:
       start_period: 30s
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:main
+    image: ${OPEN_WEBUI_IMAGE:-ghcr.io/open-webui/open-webui:main}
     container_name: yby-open-webui
     restart: unless-stopped
     depends_on:
@@ -93,7 +93,7 @@ services:
   # Perfil "research": omitido em ./scripts/start.sh --private
   vane:
     profiles: ["research"]
-    image: itzcrazykns1337/vane:slim-latest
+    image: ${VANE_IMAGE:-itzcrazykns1337/vane:slim-v1.12.2}
     container_name: yby-vane
     restart: unless-stopped
     depends_on:
@@ -112,8 +112,11 @@ services:
       - yby-backend
 
   surrealdb:
-    image: surrealdb/surrealdb:v2
+    # Tag major alinhada ao Open Notebook; pin mais fino via SURREALDB_IMAGE no .env
+    image: ${SURREALDB_IMAGE:-surrealdb/surrealdb:v2}
     container_name: yby-surrealdb
+    # user: root exigido pelo Open Notebook oficial para bind mounts Linux
+    # (rocksdb em ./data/surrealdb). Sem isso a escrita no volume falha.
     user: root
     restart: unless-stopped
     command:
@@ -137,7 +140,7 @@ services:
       - yby-backend
 
   open-notebook:
-    image: lfnovo/open_notebook:v1-latest
+    image: ${OPEN_NOTEBOOK_IMAGE:-lfnovo/open_notebook:1.16.0}
     container_name: yby-open-notebook
     restart: unless-stopped
     depends_on:
@@ -163,7 +166,7 @@ services:
       - yby-backend
 
   qdrant:
-    image: qdrant/qdrant:latest
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.20.3}
     container_name: yby-qdrant
     restart: unless-stopped
     ports:
@@ -217,7 +220,7 @@ services:
       start_period: 60s
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    image: ${N8N_IMAGE:-docker.n8n.io/n8nio/n8n:3.5.0}
     container_name: yby-n8n
     restart: unless-stopped
     ports:

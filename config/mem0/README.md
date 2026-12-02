@@ -12,7 +12,14 @@ configurado para **Ollama + Qdrant** (sem OpenAI).
 
 - Docs: http://127.0.0.1:8888/docs
 - Health: `GET /health`
-- Auth: header `X-API-Key: <MEM0_API_KEY do .env>`
+- Auth: `MEM0_API_KEY` obrigatório + header `X-API-Key: <MEM0_API_KEY do .env>`
+
+Se a coleção Qdrant for incompatível (dims/embedder), o serviço retorna **409**
+e **não** apaga dados. Migração explícita:
+
+```bash
+./scripts/migrate-memory.sh
+```
 
 Exemplos:
 

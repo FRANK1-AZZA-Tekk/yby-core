@@ -2,6 +2,14 @@
 
 ## Backup
 
+Recomendado (stack parada — backup consistente):
+
+```bash
+./scripts/backup.sh --stop-stack
+```
+
+Backup a quente (rápido; DBs ao vivo podem gerar avisos do tar):
+
 ```bash
 ./scripts/backup.sh
 ```

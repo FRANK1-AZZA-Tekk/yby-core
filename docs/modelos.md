@@ -29,7 +29,12 @@ MEM0_EMBEDDING_DIMS=768
 ```
 
 `nomic-embed-text` produz vetores de **768** dimensões. Se trocar o embedder,
-ajuste `MEM0_EMBEDDING_DIMS` e recrie a coleção Qdrant (backup antes).
+ajuste `MEM0_EMBEDDING_DIMS` e recrie a coleção com migração explícita
+(backup + confirmação — o Mem0 **não** apaga a coleção sozinho):
+
+```bash
+./scripts/migrate-memory.sh
+```
 
 ## Limites do Ollama no Compose
 

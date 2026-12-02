@@ -15,7 +15,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 CONFIG_PATH = Path(os.getenv("MEM0_CONFIG_PATH", "/app/config.json"))
-API_KEY = os.getenv("MEM0_API_KEY", "")
+API_KEY = os.getenv("MEM0_API_KEY", "").strip()
 HISTORY_DB = os.getenv("MEM0_HISTORY_DB_PATH", "/app/history/history.db")
 
 _memory = None
@@ -60,41 +60,43 @@ def _load_config() -> dict[str, Any]:
     return config
 
 
-def _delete_qdrant_collection(config: dict[str, Any]) -> None:
-    """Remove a stale Qdrant collection so Mem0 can recreate it with correct dims."""
-    try:
-        from qdrant_client import QdrantClient
-
-        vs = config.get("vector_store", {}).get("config", {})
-        client = QdrantClient(host=vs.get("host", "qdrant"), port=int(vs.get("port", 6333)))
-        name = vs.get("collection_name", "yby_memories")
-        client.delete_collection(collection_name=name)
-    except Exception:  # noqa: BLE001 - best-effort cleanup
-        return
+def _collection_incompatibility_detail(exc: Exception, config: dict[str, Any]) -> str:
+    vs = config.get("vector_store", {}).get("config", {})
+    name = vs.get("collection_name", "yby_memories")
+    dims = vs.get("embedding_model_dims", "?")
+    return (
+        f"Coleção Qdrant '{name}' já existe e é incompatível com a config atual "
+        f"(dims={dims}). A exclusão automática foi desativada para não apagar "
+        f"memória silenciosamente. Faça backup e rode ./scripts/migrate-memory.sh "
+        f"com confirmação explícita. Detalhe original: {exc}"
+    )
 
 
 def get_memory():
     global _memory, _memory_error
     if _memory is not None:
         return _memory
+    if not API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="MEM0_API_KEY vazio — defina a chave no .env e reinicie o serviço.",
+        )
     config = _load_config()
     try:
         from mem0 import Memory
 
-        try:
-            _memory = Memory.from_config(config)
-        except Exception as first_exc:  # noqa: BLE001
-            if "already exists" not in str(first_exc):
-                raise
-            _delete_qdrant_collection(config)
-            _memory = Memory.from_config(config)
+        _memory = Memory.from_config(config)
         _memory_error = None
         return _memory
     except Exception as exc:  # noqa: BLE001 - surface init errors via API
         _memory_error = str(exc)
+        detail = _memory_error
+        if "already exists" in _memory_error.lower():
+            detail = _collection_incompatibility_detail(exc, config)
+            raise HTTPException(status_code=409, detail=detail) from exc
         raise HTTPException(
             status_code=503,
-            detail=f"Mem0 unavailable until Ollama/Qdrant are ready: {_memory_error}",
+            detail=f"Mem0 unavailable until Ollama/Qdrant are ready: {detail}",
         ) from exc
 
 
@@ -122,7 +124,10 @@ class SearchMemoryRequest(BaseModel):
 
 def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
     if not API_KEY:
-        return
+        raise HTTPException(
+            status_code=503,
+            detail="MEM0_API_KEY vazio — autenticação obrigatória; defina a chave no .env.",
+        )
     if x_api_key != API_KEY:
         raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key")
 

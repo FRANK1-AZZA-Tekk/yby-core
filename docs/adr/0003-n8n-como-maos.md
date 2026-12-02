@@ -1,7 +1,7 @@
 # ADR 0003 — n8n como mãos do YBY
 
 - Status: Aceito
-- Data: 2026-04-02
+- Data: 2026-12-02
 - Fase: 1 (serviço) / 4 (workflows)
 
 ## Contexto

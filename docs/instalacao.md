@@ -75,8 +75,13 @@ Faça o pull dos modelos e reinicie o Open WebUI.
 
 ### Mem0 falha ao iniciar
 
-Mem0 depende do Qdrant saudável e do modelo de embedding no Ollama.
-Rode `./scripts/healthcheck.sh` e verifique `docker logs yby-mem0`.
+Mem0 depende do Qdrant saudável, do modelo de embedding no Ollama e de
+`MEM0_API_KEY` não vazio. Rode `./scripts/healthcheck.sh` e
+`docker logs yby-mem0`.
+
+Se o log/API falar em coleção Qdrant incompatível (`already exists`),
+**não** apague dados à mão: use `./scripts/migrate-memory.sh` (backup +
+confirmação tipada).
 
 ### Portas ocupadas
 
@@ -87,5 +92,5 @@ Altere as portas no `.env` (`OPEN_WEBUI_PORT`, `VANE_PORT`, etc.).
 ```bash
 ./scripts/stop.sh
 ./scripts/update.sh
-./scripts/backup.sh
+./scripts/backup.sh --stop-stack
 ```

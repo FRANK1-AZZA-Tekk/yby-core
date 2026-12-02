@@ -22,3 +22,6 @@ Oferecer **modo privado total**:
 
 - Menos superfície de vazamento.
 - Sem resultados atualizados da web nesse modo (esperado).
+
+Extensão de limites (browser agent, telemetria, Nod como referência apenas):
+ver [ADR 0008](0008-nod-privacidade-e-limites-do-yby.md).

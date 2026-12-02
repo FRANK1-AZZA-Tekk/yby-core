@@ -70,7 +70,7 @@ Sem pesquisa web, sem Vane, só modelos locais:
 - [Segurança](docs/seguranca.md)
 - [Backup](docs/backup.md)
 - [Roadmap](docs/roadmap.md)
-- Docs de produto (watch/voice): [docs/produto/](docs/produto/)
+- Docs de produto (watch/voice): [docs/yby-product-brief-v0.1.md](docs/yby-product-brief-v0.1.md), [docs/yby-os-architecture-v0.2.md](docs/yby-os-architecture-v0.2.md), [docs/yby-voice-v0.1.md](docs/yby-voice-v0.1.md)
 
 ## n8n — importar workflows
 

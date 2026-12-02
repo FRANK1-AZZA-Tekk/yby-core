@@ -34,6 +34,14 @@ START → route → agent ⇄ gate_tools → tools → agent → finalize → EN
 - `app/ports/knowledge.py` → Open Notebook / Qdrant knowledge
 - `app/ports/search.py` → SearXNG
 
+## Voz (3 tools)
+
+- `create_reminder` — local + webhook n8n opcional (low)
+- `create_calendar_event` — HITL high
+- `vibrate_watch` — MQTT `yby/watch/vibrate` com allowlist (low)
+
+Audit append-only: `~/yby/logs/audit.jsonl` ou `YBY_AUDIT_LOG_PATH`.
+
 ## Subir só o orquestrador
 
 ```bash

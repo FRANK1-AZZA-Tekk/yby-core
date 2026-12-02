@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from app.auth import require_api_token
 from app.graph import yby_graph
+from app.policy.audit import append_audit
 from app.voice.routes import router as voice_router
 from app.wearable.routes import router as wearable_router
 
@@ -117,6 +118,7 @@ async def approvals(thread_id: str, body: ApprovalRequest):
         "deny": body.deny,
         "actor": body.actor,
     }
+    append_audit("api_approval_resume", thread_id=thread_id, payload=payload)
     try:
         final_state = await yby_graph.ainvoke(Command(resume=payload), config=config)
     except Exception as exc:  # noqa: BLE001

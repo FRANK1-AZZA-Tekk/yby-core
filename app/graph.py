@@ -9,6 +9,7 @@ from langgraph.prebuilt import ToolNode
 from langgraph.types import interrupt
 
 from app.policy.approval import partition_tool_calls
+from app.policy.audit import append_audit
 from app.router import get_model, llm_route
 from app.state import YBYState
 from app.tools import TOOLS
@@ -22,12 +23,13 @@ Você é o YBY Core, orquestrador técnico do ecossistema YBY.
 Regras:
 1. Responda sempre em português do Brasil.
 2. Use ferramentas apenas quando necessário.
-3. Ações de escrita, build PlatformIO, MQTT e n8n passam por aprovação humana no código.
+3. Ações de escrita, calendário, build PlatformIO, MQTT e n8n passam por aprovação humana no código.
 4. Memória pessoal = search_yby_memory (Mem0). Conhecimento/docs = search_yby_knowledge.
 5. Busca web = web_search (SearXNG). Em modo privado ela pode estar vazia.
-6. Para dados sensíveis, o roteador força modelo local.
-7. Se faltar informação essencial, pergunte ao usuário.
-8. Nunca invente pinos, bibliotecas, comandos ou caminhos.
+6. Voz: create_reminder, create_calendar_event (HITL), vibrate_watch.
+7. Para dados sensíveis, o roteador força modelo local.
+8. Se faltar informação essencial, pergunte ao usuário.
+9. Nunca invente pinos, bibliotecas, comandos ou caminhos.
 """
 
 
@@ -101,12 +103,22 @@ def gate_tools(state: YBYState) -> dict[str, Any]:
         "pending_actions": [p.to_dict() for p in pending],
         "message": "Ações sensíveis aguardam aprovação humana.",
     }
+    append_audit(
+        "approval_required",
+        thread_id=state.get("thread_id"),
+        pending_actions=[p.to_dict() for p in pending],
+    )
     decision = interrupt(payload)
     approved_ids = list(state.get("approved_action_ids") or [])
     decisions = list(state.get("approval_decisions") or [])
     denied: set[str] = set()
     if isinstance(decision, dict):
         decisions.append(decision)
+        append_audit(
+            "approval_decision",
+            thread_id=state.get("thread_id"),
+            decision=decision,
+        )
         for call_id in decision.get("approve") or []:
             if call_id not in approved_ids:
                 approved_ids.append(str(call_id))

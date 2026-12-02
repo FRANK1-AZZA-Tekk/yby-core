@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     yby_allowed_root: str = ""
     yby_api_token: str = ""
     yby_require_auth: bool = False
+    yby_audit_log_path: str = ""
 
     cors_origins: str = "http://127.0.0.1:8000,http://localhost:8000"
 

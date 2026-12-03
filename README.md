@@ -5,7 +5,24 @@ A Fase 1 entrega o **cérebro em Docker Compose** no seu PC ou mini-PC.
 
 Princípio: **Function over Form**.
 
-## Ecossistema
+## Ecossistema YBY
+
+SEED executa local; Core orquestra stack/HITL; Watch é cliente fino;
+YBY documenta o produto; o resto é arquivo.
+
+| Tipo | Fonte canônica |
+|---|---|
+| Visão / roadmap macro | YBY |
+| ADRs de fronteira (produto) | YBY/docs/adr/ |
+| ADRs de stack / Compose / Mem0 | yby-core/docs/adr/ |
+| Runtime / skills / voz / safety | yby-seed |
+| Orquestração / HITL / integração | yby-core |
+| Firmware | yby-watch |
+| Benchmarks | yby-seed-local |
+| Histórico | docs/historical/ do dono |
+| Decisões runtime D1–D15 | yby-seed/DECISIONS.md |
+
+### Repositórios
 
 | Repo | Papel |
 |---|---|
@@ -15,9 +32,10 @@ Princípio: **Function over Form**.
 | [yby-watch](https://github.com/FRANK1-AZZA-Tekk/yby-watch) | Firmware (cliente fino) |
 | [yby-seed-local](https://github.com/FRANK1-AZZA-Tekk/yby-seed-local) | Benchmarks (Compose local deprecated) |
 
-ADRs de **stack** neste repo (`docs/adr/`). ADRs de **produto/fronteira**: [YBY/docs/adr](https://github.com/FRANK1-AZZA-Tekk/YBY/tree/main/docs/adr) — números iguais não são o mesmo documento.
+ADRs de **stack** neste repo: [0001](docs/adr/0001-mem0-nao-e-rag.md)–[0006](docs/adr/0006-wearable-cliente-fino.md) e [0010](docs/adr/0010-yby-harness.md) (harness). ADRs de **produto/fronteira**: [YBY/docs/adr](https://github.com/FRANK1-AZZA-Tekk/YBY/tree/main/docs/adr) — números iguais **não** são o mesmo documento.
 
-Compose SoT: [docs/compose-canonico.md](docs/compose-canonico.md). O `ask` do SEED **não** depende deste Compose hoje. Integração futura por API/processo (sem absorver árvores).
+Compose SoT: [docs/compose-canonico.md](docs/compose-canonico.md). O `ask` do SEED **não** depende deste Compose hoje.
+
 
 ## O que sobe na Fase 1
 

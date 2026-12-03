@@ -22,6 +22,8 @@ Efeitos:
 - Vane não sobe
 - Sem APIs de nuvem no caminho padrão
 - Apenas modelos locais (Ollama)
+- Qualquer integração futura tipo Jev/TypeSafe **permanece proibida**
+  (`YBY_PRIVATE_MODE=true` ⇒ fail closed)
 
 Ver [ADR 0005](adr/0005-modo-privado-total.md).
 
@@ -44,6 +46,20 @@ Extensões de privacidade e limites ([ADR 0008](adr/0008-nod-privacidade-e-limit
 - Modo privado: **sem** browser agent / computer-use; só ferramentas estruturadas.
 - HITL determinístico em código para HIGH/CRITICAL; LLM não é a única barreira.
 - Nod da n8n Labs é **referência**, não componente do Compose.
+
+## Decisões tipadas externas (Jev) — regras futuras
+
+Planejamento apenas; **não** instalado, **não** no Compose, **desligado** por
+padrão. Ver [ADR 0009](adr/0009-jev-camada-opcional-decisoes.md) e
+[jev-integration-plan.md](jev-integration-plan.md).
+
+1. `YBY_JEV_ENABLED=false` é o padrão; telemetria externa permanece default off.
+2. Memória pessoal, saúde, voz, credenciais e conteúdo sensível **nunca** saem
+   para o Jev.
+3. Toda chamada (ou bloqueio) deve gerar audit **sem PII** (digest, não payload).
+4. Políticas em código e HITL (HIGH/CRITICAL) têm precedência; Jev nunca autoriza sozinho.
+5. Kill switch: desligar a flag ou ativar modo privado — efeito imediato.
+6. Shadow mode antes de opt-in efetivo (ver plano).
 
 
 ## Política de voz (preparação — Fase 5)

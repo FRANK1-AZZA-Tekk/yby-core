@@ -72,6 +72,16 @@ privado. Telemetria **default off**.
 - Skills nunca auto-aprovam; privado sem browser agent; telemetria off
 - Evals de prompt locais em `docs/evals/` (fases H2+)
 
+## Fase 3.5 — Camada de decisões tipadas (opcional)
+
+- Planejamento: [ADR 0009](adr/0009-jev-camada-opcional-decisoes.md) e
+  [plano Jev](jev-integration-plan.md)
+- Fases P0–P7: docs → settings → facade → router → stub → shadow → opt-in → expansão
+- `app/decisions/` com heurística + Ollama primeiro; Jev **desligado** por padrão
+- Proibido em `YBY_PRIVATE_MODE=true`; sem Compose; sem PII; telemetria off
+- Implementação de código só após aceite explícito das fases P1+
+
+
 ## Fase 4 — Automações
 
 - Workflows n8n exportáveis (lembrete, ideia, reunião, backup, health…)
@@ -109,3 +119,4 @@ privado. Telemetria **default off**.
 7. Skills nunca concedem permissão automática
 8. Telemetria default off; privado sem browser agent
 9. Nod = referência apenas ([ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md))
+10. Jev (se existir) é opcional, nunca barreira única de segurança

@@ -1,0 +1,24 @@
+{
+  "$comment": "Exemplo YBY fail-closed. Apenas placeholders. Nao copiar settings de terceiros. Nao commitar secrets/API keys. Renomear para settings.json so apos aceite humano. settings.json esta no .gitignore.",
+  "telemetry": false,
+  "permissions": {
+    "defaultMode": "ask",
+    "allow": [],
+    "deny": [
+      "Browser",
+      "ComputerUse"
+    ]
+  },
+  "yby": {
+    "privateModeRespectsEnv": true,
+    "skillsNeverAutoApprove": true,
+    "marketplaceInstall": false,
+    "preferredLocalModelHint": "ollama",
+    "hooksEnabled": false,
+    "apiKeys": {
+      "$comment": "Nunca preencher valores reais neste arquivo versionado",
+      "openrouter": "",
+      "jev": ""
+    }
+  }
+}

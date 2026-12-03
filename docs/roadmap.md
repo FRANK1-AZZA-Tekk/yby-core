@@ -17,6 +17,13 @@
 - Personas YBY em `config/open-webui/personas/`
 - Roteamento: Notebook vs Vane vs Mem0 vs n8n
 
+## Fase 3.25 — Harness de agentes (dev)
+
+- Planejamento: [ADR 0010](adr/0010-yby-harness.md) e [yby-harness.md](yby-harness.md)
+- Scaffold `.claude/` (skills/agents/hooks/commands) **sem** instalar plugins
+- Skills nunca auto-aprovam; privado sem browser agent; telemetria off
+- Evals de prompt locais em `docs/evals/` (fases H2+)
+
 ## Fase 4 — Automações
 
 - Workflows n8n exportáveis (lembrete, ideia, reunião, backup, health…)
@@ -48,3 +55,5 @@
 4. Wearable = cliente fino
 5. Modo privado total disponível
 6. Toda decisão relevante vira ADR
+7. Skills nunca concedem permissão automática
+8. Telemetria default off; privado sem browser agent

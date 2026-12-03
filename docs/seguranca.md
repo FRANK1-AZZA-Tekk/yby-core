@@ -25,6 +25,17 @@ Efeitos:
 
 Ver [ADR 0005](adr/0005-modo-privado-total.md).
 
+## Harness de desenvolvimento (agentes)
+
+O scaffold `.claude/` orienta agentes de código. Regras:
+
+- Não instalar marketplaces/plugins de terceiros neste repo sem ADR.
+- Skills **não** são ACL; HITL e safety em código mandam.
+- Modo privado: harness deve negar browser/computer-use.
+- Telemetria default off; ver `settings.example.json` (exemplo, não ativo).
+
+Detalhe: [yby-harness.md](yby-harness.md), [ADR 0010](adr/0010-yby-harness.md).
+
 ## Política de voz (preparação — Fase 5)
 
 - Só clone voz com **consentimento explícito**.

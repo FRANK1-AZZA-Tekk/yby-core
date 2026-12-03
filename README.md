@@ -5,6 +5,20 @@ A Fase 1 entrega o **cérebro em Docker Compose** no seu PC ou mini-PC.
 
 Princípio: **Function over Form**.
 
+## Ecossistema
+
+| Repo | Papel |
+|---|---|
+| [YBY](https://github.com/FRANK1-AZZA-Tekk/YBY) | Produto / ADRs de fronteira |
+| **yby-core** (este) | **Compose canônico** + orch/HITL |
+| [yby-seed](https://github.com/FRANK1-AZZA-Tekk/yby-seed) | CLI `ask`, safety, vault, voz local |
+| [yby-watch](https://github.com/FRANK1-AZZA-Tekk/yby-watch) | Firmware (cliente fino) |
+| [yby-seed-local](https://github.com/FRANK1-AZZA-Tekk/yby-seed-local) | Benchmarks (Compose local deprecated) |
+
+ADRs de **stack** neste repo (`docs/adr/`). ADRs de **produto/fronteira**: [YBY/docs/adr](https://github.com/FRANK1-AZZA-Tekk/YBY/tree/main/docs/adr) — números iguais não são o mesmo documento.
+
+Compose SoT: [docs/compose-canonico.md](docs/compose-canonico.md). O `ask` do SEED **não** depende deste Compose hoje. Integração futura por API/processo (sem absorver árvores).
+
 ## O que sobe na Fase 1
 
 | Serviço | Função | URL local |
@@ -66,7 +80,9 @@ Sem pesquisa web, sem Vane, só modelos locais:
 
 ## Documentação
 
+- [Compose canônico](docs/compose-canonico.md)
 - [Arquitetura](docs/arquitetura.md)
+- [Checklist de segurança](SECURITY.md)
 - [Instalação](docs/instalacao.md)
 - [Modelos](docs/modelos.md)
 - [Segurança](docs/seguranca.md)

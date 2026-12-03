@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  docs-and-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compose file present
+        run: test -f docker-compose.yml
+
+      - name: Required docs present
+        run: |
+          test -f docs/compose-canonico.md
+          test -f docs/arquitetura.md
+          test -f SECURITY.md
+          test -f docs/adr/0001-mem0-nao-e-rag.md
+          test -f docs/adr/0010-yby-harness.md
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app requirements (when present)
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+
+      - name: Compile app package
+        run: |
+          if [ -d app ]; then
+            python -m compileall -q app
+          fi

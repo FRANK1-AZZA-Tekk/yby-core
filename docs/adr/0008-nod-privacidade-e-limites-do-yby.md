@@ -1,5 +1,7 @@
 # ADR 0008 — Nod como referência; privacidade, HITL e limites do YBY
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Aceito
 - Data: 2026-12-02
 - Fase: pós Fase 1 Docker / orquestrador em evolução

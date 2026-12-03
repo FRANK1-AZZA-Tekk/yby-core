@@ -1,11 +1,59 @@
 # Roadmap — YBY Core
 
-## Fase 1 — Base Docker (esta entrega)
+Princípio: **Function over Form**. Privacidade e limites do agente:
+[ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md).
+
+## Fase 1 — Base Docker (entregue)
 
 - Compose com Ollama, Open WebUI, SearXNG, Vane, Open Notebook, Mem0, n8n
 - Scripts, healthchecks, backup, ADRs, modo privado total
 
-## Fase 2 — Memória
+## Pós-ADR 0008 — confiança local-first (Nod = referência apenas)
+
+Nod **não** entra no Compose nem no modo privado. Browser agent **fora** do
+privado. Telemetria **default off**.
+
+### Fase A — Recibo de execução
+
+- Audit JSONL com `proposed` / `approved` / `executed` / `failed` / `denied`
+- Redação de PII (sem title/when, tokens, paths com home, webhook bruto)
+- Testes automatizados do ciclo HITL para ações sensíveis (ex.: calendário)
+
+### Fase B — Piloto de agenda simulada
+
+- `CalendarPort` simulado
+- Fixture JSON versionado
+- Métricas de recall, precisão, conflito e latência
+- Egress apenas loopback (Ollama local)
+
+### Fase C — Hardening HITL
+
+- Risk table em código
+- Wearable confirm (`/wearable/confirm`)
+- Allowlist MQTT
+- Sandbox de arquivos e builds
+
+### Fase D — Memória
+
+- Testes Mem0 ≠ RAG ([ADR 0001](adr/0001-mem0-nao-e-rag.md))
+- Skills ≠ permissão ([ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md))
+- Documentação de contratos (Mem0 / Open Notebook / checkpointer)
+
+### Fase E — Firmware canônico
+
+- Migrar código e specs para **`yby-watch`**
+- Definir contrato BLE/MQTT com **yby-core**
+- Manter wearable como cliente fino ([ADR 0006](adr/0006-wearable-cliente-fino.md))
+
+### Fase F — Browser agent opcional
+
+- Somente com **ADR separado**
+- Somente **opt-in**
+- **Fora** do modo privado
+- Requer hardware, modelo (tools + contexto amplo) e isolamento adequados
+- Nod permanece referência, não dependência do Compose
+
+## Fase 2 — Memória (produto)
 
 - Documentar fluxo completo em `docs/memoria.md`
 - Evitar duplicação Open WebUI / Mem0 / Open Notebook
@@ -27,7 +75,8 @@
 ## Fase 4 — Automações
 
 - Workflows n8n exportáveis (lembrete, ideia, reunião, backup, health…)
-- Cloud (Gmail/Calendar) só com autorização explícita
+- Cloud (Gmail/Calendar) só com autorização explícita e **API estruturada**
+  (nunca browser/scraping) — ver ADR 0008
 
 ## Fase 5 — Voz local
 
@@ -38,6 +87,7 @@
 ## Fase 6 — Wearable (referência)
 
 - ESP32 como **cliente fino** (áudio, UI, transporte)
+- Firmware canônico em **`yby-watch`**; Core só contrato
 - Doc `docs/wearable.md`
 - Processamento no YBY Core
 
@@ -46,14 +96,16 @@
 - Rede local reforçada
 - VPN (ex.: Tailscale) opcional
 - Sem exposição direta de serviços à internet pública
+- Telemetria continua default off (ADR 0008)
 
 ## Princípios permanentes
 
 1. Function over Form
 2. Mem0 ≠ RAG
 3. n8n = mãos
-4. Wearable = cliente fino
-5. Modo privado total disponível
+4. Wearable = cliente fino (`yby-watch` canônico)
+5. Modo privado total disponível (sem browser agent; sem telemetria default)
 6. Toda decisão relevante vira ADR
 7. Skills nunca concedem permissão automática
 8. Telemetria default off; privado sem browser agent
+9. Nod = referência apenas ([ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md))

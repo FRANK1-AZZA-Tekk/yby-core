@@ -58,11 +58,15 @@ fases futuras; **não** faz parte do Compose da Fase 1.
 
 ## Modo privado total
 
-Ver [ADR 0005](adr/0005-modo-privado-total.md) e [seguranca.md](seguranca.md).
+Ver [ADR 0005](adr/0005-modo-privado-total.md), [seguranca.md](seguranca.md) e
+[ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md) (Nod como referência;
+browser agent fora do privado; telemetria default off; fronteiras entre
+YBY / core / seed / watch / n8n).
 
 ## Wearable
 
 O ESP32 será cliente fino. Firmware canônico: [yby-watch](https://github.com/FRANK1-AZZA-Tekk/yby-watch). Ver [ADR 0006](adr/0006-wearable-cliente-fino.md).
+O Core mantém apenas o contrato de integração; Nod é referência ([ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md)).
 
 ## Ecossistema (fronteiras)
 

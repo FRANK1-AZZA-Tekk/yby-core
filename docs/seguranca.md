@@ -36,6 +36,16 @@ O scaffold `.claude/` orienta agentes de código. Regras:
 
 Detalhe: [yby-harness.md](yby-harness.md), [ADR 0010](adr/0010-yby-harness.md).
 
+## Nod e limites de privacidade
+
+Extensões de privacidade e limites ([ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md)):
+
+- Telemetria **default off**; egress só com consentimento explícito.
+- Modo privado: **sem** browser agent / computer-use; só ferramentas estruturadas.
+- HITL determinístico em código para HIGH/CRITICAL; LLM não é a única barreira.
+- Nod da n8n Labs é **referência**, não componente do Compose.
+
+
 ## Política de voz (preparação — Fase 5)
 
 - Só clone voz com **consentimento explícito**.

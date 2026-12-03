@@ -13,6 +13,9 @@ Princípio: **Function over Form**.
 | **yby-core** (este) | **Compose canônico** + orch/HITL |
 | [yby-seed](https://github.com/FRANK1-AZZA-Tekk/yby-seed) | CLI `ask`, safety, vault, voz local |
 | [yby-watch](https://github.com/FRANK1-AZZA-Tekk/yby-watch) | Firmware (cliente fino) |
+| [yby-seed-local](https://github.com/FRANK1-AZZA-Tekk/yby-seed-local) | Benchmarks (Compose local deprecated) |
+
+ADRs de **stack** neste repo (`docs/adr/`). ADRs de **produto/fronteira**: [YBY/docs/adr](https://github.com/FRANK1-AZZA-Tekk/YBY/tree/main/docs/adr) — números iguais não são o mesmo documento.
 
 Compose SoT: [docs/compose-canonico.md](docs/compose-canonico.md). O `ask` do SEED **não** depende deste Compose hoje. Integração futura por API/processo (sem absorver árvores).
 

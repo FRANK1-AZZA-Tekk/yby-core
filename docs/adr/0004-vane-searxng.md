@@ -1,5 +1,7 @@
 # ADR 0004 — Vane + SearXNG para pesquisa com citações
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Aceito
 - Data: 2026-12-02
 - Fase: 1

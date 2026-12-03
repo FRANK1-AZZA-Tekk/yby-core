@@ -1,5 +1,7 @@
 # ADR 0002 — Open Notebook como base de conhecimento
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Aceito
 - Data: 2026-12-02
 - Fase: 1

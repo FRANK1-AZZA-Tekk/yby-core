@@ -1,5 +1,7 @@
 # ADR 0005 — Modo privado total
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Aceito
 - Data: 2026-12-02
 - Fase: 1

@@ -1,5 +1,7 @@
 # ADR 0003 — n8n como mãos do YBY
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Aceito
 - Data: 2026-12-02
 - Fase: 1 (serviço) / 4 (workflows)

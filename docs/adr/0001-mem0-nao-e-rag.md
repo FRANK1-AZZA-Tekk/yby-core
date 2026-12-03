@@ -1,5 +1,7 @@
 # ADR 0001 — Mem0 não é RAG
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Aceito
 - Data: 2026-12-02
 - Fase: 1

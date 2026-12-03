@@ -1,5 +1,7 @@
 # ADR 0006 — Wearable como cliente fino
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Aceito
 - Data: 2026-12-02
 - Fase: 1 (decisão) / 6 (implementação de referência)

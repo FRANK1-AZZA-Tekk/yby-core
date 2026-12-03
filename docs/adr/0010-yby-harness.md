@@ -1,5 +1,7 @@
 # ADR 0010 — Harness YBY para desenvolvimento com agentes
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Proposto
 - Data: 2026-12-03
 - Fase: planejamento (scaffold documental; sem plugins instalados)

@@ -1,5 +1,7 @@
 # ADR 0009 — Jev como camada opcional de decisões tipadas
 
+**Escopo:** stack/infraestrutura (yby-core)
+
 - Status: Proposto
 - Data: 2026-12-03
 - Fase: planejamento (sem implementação nesta entrega)

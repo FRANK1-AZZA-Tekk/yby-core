@@ -76,8 +76,9 @@ privado. Telemetria **default off**.
 
 - Planejamento: [ADR 0009](adr/0009-jev-camada-opcional-decisoes.md) e
   [plano Jev](jev-integration-plan.md)
+- Fases P0–P7: docs → settings → facade → router → stub → shadow → opt-in → expansão
 - `app/decisions/` com heurística + Ollama primeiro; Jev **desligado** por padrão
-- Proibido em `YBY_PRIVATE_MODE=true`; sem Compose; sem PII
+- Proibido em `YBY_PRIVATE_MODE=true`; sem Compose; sem PII; telemetria off
 - Implementação de código só após aceite explícito das fases P1+
 
 

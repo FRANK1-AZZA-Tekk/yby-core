@@ -5,6 +5,8 @@ chamadas reais à API).
 
 ADR: [0009-jev-camada-opcional-decisoes.md](adr/0009-jev-camada-opcional-decisoes.md)
 
+Numeração: **0009** — não usar 0007 (Core/SEED, PR aberto) nem 0008 (Nod).
+
 Princípio: **Function over Form**.
 
 ---
@@ -106,8 +108,10 @@ Limiares sugeridos (confiança calibrada do provedor tipado):
 **Proibido:**
 
 - Geração de texto/código/planos.
-- Qualquer decisão que sozinha libere escrita, MQTT, mensagem, pagamento, shell.
-- Memória pessoal, saúde, voz, credenciais, tokens, `.env`, conteúdo de arquivos privados.
+- Escolha cloud vs local como **autoridade** (só regra em código).
+- Mem0 (conteúdo/recall/save), saúde, voz, credenciais, tokens, `.env`.
+- `write_yby_file`, `publish_mqtt`, shell / `system.execute`, e qualquer
+  decisão que sozinha libere escrita, MQTT, mensagem ou pagamento.
 - Todo o caminho quando `YBY_PRIVATE_MODE=true` ou `YBY_JEV_ENABLED=false`.
 
 ---
@@ -140,20 +144,25 @@ YBY_PRIVATE_MODE=true  →  DecisionGate recusa provedor Jev (fail closed)
 Alinha-se ao [ADR 0005](adr/0005-modo-privado-total.md): sem APIs de nuvem
 no caminho padrão.
 
-### 2.4 Local-first
+### 2.4 Local-first e cadeia de decisão
 
-Ordem de provedores para decisões **C** elegíveis:
+Ordem canônica (código sempre manda):
 
 ```text
-1. Regra determinística (se existir)
+1. Regra determinística em código (se existir)
 2. Heurística local
 3. Ollama (schema JSON / enum)
-4. Jev (só se flags + allowlist + não privado + opt-in)
-5. HITL se risco ≥ médio ou confiança baixa
+4. Jev opt-in (flags + allowlist + não privado + consentimento)
+5. HITL — obrigatório para risco HIGH/CRITICAL; também se confiança baixa
 ```
 
-Cloud/OpenRouter permanece fora do caminho padrão (já a intenção de
-`get_model` para `chat`/`firmware`/`memory`).
+Regras:
+
+- Jev **nunca** autoriza ação sozinho.
+- HIGH/CRITICAL (write, MQTT/`publish_mqtt`, shell, pagamento, delete) ⇒
+  HITL em código; Jev no máximo sugere (`suggest_hitl`).
+- Cloud/OpenRouter permanece fora do caminho padrão (`get_model` para
+  `chat`/`firmware`/`memory`).
 
 ### 2.5 Autorização do usuário
 
@@ -169,15 +178,16 @@ Camadas cumulativas (todas necessárias para uma chamada real futura):
 Sem (1)–(5): nenhum cliente HTTP Jev é construído (ou o stub no-op responde
 `disabled`).
 
-### 2.6 Audit sem PII
+### 2.6 Audit sem PII (digest, não payload bruto)
 
-Evento append-only (JSONL futuro), campos permitidos:
+Evento append-only (JSONL futuro). Preferir **digest** / metadados alinhados
+ao recibo do ADR 0008 (`args_digest`, `result_ref`, `error_code`).
 
 ```json
 {
   "ts": "ISO-8601",
   "event": "decision",
-  "provider": "jev|ollama|heuristic|blocked",
+  "provider": "jev|ollama|heuristic|blocked|shadow",
   "decision_kind": "route_intent",
   "allowed": true,
   "confidence": 0.81,
@@ -185,16 +195,23 @@ Evento append-only (JSONL futuro), campos permitidos:
   "latency_ms": 42,
   "blocked_reason": null,
   "fallback_used": false,
+  "shadow": false,
   "request_id": "ulid",
+  "args_digest": "sha256:…",
   "payload_bytes": 128,
   "schema_version": 1
 }
 ```
 
 Proibido no audit: message, query, memory text, paths absolutos com home,
-headers, API keys.
+headers, API keys, títulos de agenda, corpo de voz.
 
-### 2.7 Desligamento instantâneo
+### 2.7 Telemetria
+
+Telemetria externa **default off** (ADR 0008). Audit JSONL local ≠ telemetria.
+Nenhuma métrica de decisão Jev sai da máquina sem opt-in explícito separado.
+
+### 2.8 Desligamento instantâneo
 
 1. `YBY_JEV_ENABLED=false` (ou unset) — gate fail-closed.
 2. `YBY_PRIVATE_MODE=true`.
@@ -296,18 +313,41 @@ Pontos de encaixe naturais:
 
 ---
 
-## 4. Plano incremental (sem instalar Jev agora)
+## 4. Fallback, limiares e shadow mode
+
+| Situação | Comportamento |
+|---|---|
+| Jev desativado (`YBY_JEV_ENABLED=false` / unset) | Cadeia para em heurística → Ollama; bit-identical ao baseline |
+| Jev falha (timeout, 5xx, rede) | Fallback imediato para Ollama/heurística; audit `fallback_used=true`; sem retry agressivo |
+| Confiança baixa (`<` limiar do kind) | Rejeitar choice; fallback; se risco ≥ médio → HITL |
+| JSON/schema inválido / choice fora do enum | `policy_accepted=false`; rejeitar; fallback |
+| Modo privado | Jev nunca chamado |
+
+Limiares:
+
+| Kind | Aceitar Jev se | Senão |
+|---|---|---|
+| `route_intent`, ranking | `confidence ≥ 0.75` (padrão) | heurística / Ollama |
+| `suggest_hitl`, conflito de slots | `confidence ≥ 0.85` **e** política concorda | política local |
+| Qualquer kind | abaixo do limiar do kind | fallback |
+| Revisão humana mínima | risco HIGH/CRITICAL **ou** `confidence < 0.60` em decisão que afete side-effect | HITL obrigatório |
+
+**Shadow mode** (`YBY_JEV_SHADOW=true`, default false): chama Jev (se demais gates
+ok), registra choice/confidence no audit **sem** aplicar o resultado; a cadeia
+local continua decidindo. Obrigatório antes de opt-in efetivo (P5→P6).
+
+## 5. Plano incremental (sem instalar Jev agora)
 
 | Fase | Entrega | Critério de aceite | Jev instalado? |
 |---|---|---|---|
 | **P0** (esta PR) | ADR 0009 + este plano + updates docs | Docs revisáveis; zero mudança de runtime | Não |
-| **P1** | `app/settings.py` + flags `YBY_JEV_ENABLED=false` | Default idêntico ao comportamento atual | Não |
-| **P2** | `app/decisions/` com `heuristic` + `policy` + `gates` + testes | `classify_task` pode delegar à facade sem Jev | Não |
-| **P3** | `providers/ollama.py` schema/enum + audit JSONL porta | Fallback local medido; audit sem PII | Não |
-| **P4** | `providers/jev.py` **stub** + fixtures (HTTP mock); dry-run | Testes sem rede; fail-closed em privado | Stub only |
-| **P5** | Allowlist kinds + redaction + opt-in UX/setting | Tentativa com PII é bloqueada e auditada | Ainda sem Compose |
-| **P6** | Wire opcional em ranking search/KB não sensível | Flag off = bit-identical | Chamada real só com aprovação explícita futura |
-| **P7** | HITL `/approvals` + interrupt; Jev só sugere | Política > Jev sempre | Opcional |
+| **P1** | `app/settings.py` + flags (`YBY_JEV_ENABLED=false`, shadow off) | Default idêntico ao comportamento atual | Não |
+| **P2** | Facade `app/decisions/` heurística + `policy` + `gates` + testes | `classify_task` delega sem Jev | Não |
+| **P3** | Integração com roteador/`classify` existente + Ollama enum + audit digest | Router usa facade; audit sem PII | Não |
+| **P4** | `providers/jev.py` **stub** + fixtures HTTP mock | Testes sem rede; fail-closed em privado | Stub only |
+| **P5** | **Shadow mode** + allowlist + redaction | Choice Jev auditado e **não** aplicado | Stub/shadow |
+| **P6** | Habilitação **opt-in** (`YBY_JEV_ENABLED` + consentimento) em kinds low-risk | Flag off = bit-identical | Opcional |
+| **P7** | Expansão controlada (ranking KB/search não sensível) + HITL HIGH/CRITICAL | Política > Jev; sem Compose | Opcional |
 
 **Fora de escopo permanente deste plano:** adicionar serviço Jev ao
 `docker-compose.yml`; torná-lo dependência de `requirements.txt` obrigatória;
@@ -315,10 +355,11 @@ usar Jev no modo privado; merge automático sem revisão.
 
 ---
 
-## 5. Variáveis de ambiente (futuras — documentar, não exigir)
+## 6. Variáveis de ambiente (futuras — documentar, não exigir)
 
 ```text
 YBY_JEV_ENABLED=false          # padrão obrigatório
+YBY_JEV_SHADOW=false           # true = observa sem aplicar
 YBY_JEV_BASE_URL=              # vazio = disabled
 YBY_JEV_API_KEY=               # só em .env local; nunca no Git; nunca logar
 YBY_JEV_TIMEOUT_MS=800
@@ -332,7 +373,7 @@ exemplo fica para P1.
 
 ---
 
-## 6. Testes planejados (quando houver código)
+## 7. Testes planejados (quando houver código)
 
 - Gate: `PRIVATE_MODE=true` ⇒ provider Jev nunca chamado.
 - Gate: `JEV_ENABLED=false` ⇒ cadeia heuristic/ollama apenas.
@@ -340,11 +381,13 @@ exemplo fica para P1.
 - Redaction: input com marcadores de PII ⇒ bloqueio.
 - Audit: snapshot de evento sem campos proibidos.
 - Stub Jev: respostas fixture; timeout ⇒ fallback.
+- Shadow: choice Jev ≠ choice aplicada.
+- JSON inválido ⇒ `policy_accepted=false`.
 - Regressão: com flags default, saída de `/chat` equivalente à baseline.
 
 ---
 
-## 7. Riscos e mitigação
+## 8. Riscos e mitigação
 
 | Risco | Mitigação |
 |---|---|
@@ -356,7 +399,7 @@ exemplo fica para P1.
 
 ---
 
-## 8. Entregáveis desta rodada
+## 9. Entregáveis desta rodada
 
 - [ADR 0009](adr/0009-jev-camada-opcional-decisoes.md)
 - Este plano

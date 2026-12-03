@@ -3,6 +3,7 @@
 - Status: Proposto
 - Data: 2026-12-03
 - Fase: planejamento (sem implementação nesta entrega)
+- Numeração: **0009** (0007 reservado a Core/SEED; 0008 a Nod/limites)
 
 ## Contexto
 
@@ -15,6 +16,16 @@ O Jev/TypeSafe AI é um serviço externo de decisões tipadas (escolhas, scores,
 probabilidades). Pode reduzir latência e custo em decisões estreitas, mas
 **não** pode substituir Ollama, LangGraph, HITL, n8n nem políticas em código.
 
+Alinha-se a:
+
+- ADR 0001 (Mem0 ≠ RAG), ADR 0003 (n8n = mãos), ADR 0005 (privado total),
+  ADR 0006 (wearable fino).
+- ADR 0007 (aberto: Core orquestrador fino; SEED runtime) — Jev não invade
+  o runtime SEED nem substitui o Core.
+- ADR 0008 (aberto: Nod = referência; telemetria default off; HITL
+  HIGH/CRITICAL em código; audit com digest) — Jev segue as mesmas
+  fronteiras de privacidade e nunca é checker único.
+
 Princípio: **Function over Form**.
 
 ## Decisão
@@ -25,10 +36,13 @@ Princípio: **Function over Form**.
 4. Proibido para memória pessoal, saúde, voz, credenciais e conteúdo sensível.
 5. Toda saída do Jev passa por **política determinística** em código antes
    de qualquer efeito.
-6. Toda chamada (ou tentativa bloqueada) gera **audit sem PII**.
-7. Fallback obrigatório: heurística → Ollama → HITL (conforme o tipo).
-8. **Não** instalar o Jev no Compose; **não** torná-lo dependência de runtime
-   obrigatória; **não** alterar o comportamento padrão nesta fase.
+6. Toda chamada (ou tentativa bloqueada) gera **audit sem PII** (preferir
+   `args_digest` / metadados — nunca payload bruto sensível).
+7. Cadeia: código → heurística → Ollama → Jev opt-in → HITL.
+8. HIGH/CRITICAL: HITL obrigatório; Jev **nunca** autoriza ação sozinho.
+9. Telemetria YBY permanece **default off** (ADR 0008).
+10. **Não** instalar o Jev no Compose; **não** torná-lo dependência
+    obrigatória; **não** alterar o comportamento padrão nesta fase.
 
 A arquitetura-alvo fica em `app/decisions/` (porta + provedores + gates).
 Detalhe operacional: [docs/jev-integration-plan.md](../jev-integration-plan.md).
@@ -45,7 +59,8 @@ Detalhe operacional: [docs/jev-integration-plan.md](../jev-integration-plan.md).
 ## Consequências
 
 - Próximas implementações devem começar por tipos, gates e provedor
-  heurístico/Ollama — o cliente Jev só entra depois, atrás de feature flag.
+  heurístico/Ollama — o cliente Jev só entra depois, atrás de feature flag
+  e preferencialmente em **shadow mode** antes de opt-in efetivo.
 - Roadmap e segurança passam a citar o kill switch e as fronteiras de PII.
 - O comportamento atual do Compose e do caminho padrão permanece idêntico
   até uma fase de implementação aprovada.

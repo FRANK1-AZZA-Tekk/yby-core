@@ -53,12 +53,13 @@ Planejamento apenas; **não** instalado, **não** no Compose, **desligado** por
 padrão. Ver [ADR 0009](adr/0009-jev-camada-opcional-decisoes.md) e
 [jev-integration-plan.md](jev-integration-plan.md).
 
-1. `YBY_JEV_ENABLED=false` é o padrão.
+1. `YBY_JEV_ENABLED=false` é o padrão; telemetria externa permanece default off.
 2. Memória pessoal, saúde, voz, credenciais e conteúdo sensível **nunca** saem
    para o Jev.
-3. Toda chamada (ou bloqueio) deve gerar audit **sem PII**.
-4. Políticas em código e HITL têm precedência sobre qualquer score externo.
+3. Toda chamada (ou bloqueio) deve gerar audit **sem PII** (digest, não payload).
+4. Políticas em código e HITL (HIGH/CRITICAL) têm precedência; Jev nunca autoriza sozinho.
 5. Kill switch: desligar a flag ou ativar modo privado — efeito imediato.
+6. Shadow mode antes de opt-in efetivo (ver plano).
 
 
 ## Política de voz (preparação — Fase 5)

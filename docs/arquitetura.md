@@ -24,6 +24,11 @@ Usuário (navegador na LAN / localhost)
 O orquestrador FastAPI/LangGraph em `app/` permanece no repositório para
 fases futuras; **não** faz parte do Compose da Fase 1.
 
+Camada futura de decisões tipadas (`app/decisions/`, Jev opcional): ver
+[ADR 0009](adr/0009-jev-camada-opcional-decisoes.md) e
+[jev-integration-plan.md](jev-integration-plan.md). Não altera o caminho
+padrão nem o Compose.
+
 ## Separação de memórias
 
 | Tipo | Onde | O que guarda |

@@ -77,6 +77,7 @@ Sem pesquisa web, sem Vane, só modelos locais:
 - [Modo privado total](docs/adr/0005-modo-privado-total.md)
 - [Wearable cliente fino](docs/adr/0006-wearable-cliente-fino.md)
 - [Nod, privacidade e limites](docs/adr/0008-nod-privacidade-e-limites-do-yby.md)
+- [Jev opcional — decisões tipadas](docs/adr/0009-jev-camada-opcional-decisoes.md)
 - [Harness YBY (agentes)](docs/adr/0010-yby-harness.md)
 
 ## Documentação
@@ -90,6 +91,7 @@ Sem pesquisa web, sem Vane, só modelos locais:
 - [Backup](docs/backup.md)
 - [Roadmap](docs/roadmap.md)
 - [Harness YBY](docs/yby-harness.md)
+- [Plano integração Jev (opcional)](docs/jev-integration-plan.md)
 - Docs de produto (watch/voice): [docs/yby-product-brief-v0.1.md](docs/yby-product-brief-v0.1.md), [docs/yby-os-architecture-v0.2.md](docs/yby-os-architecture-v0.2.md), [docs/yby-voice-v0.1.md](docs/yby-voice-v0.1.md)
 
 ## n8n — importar workflows

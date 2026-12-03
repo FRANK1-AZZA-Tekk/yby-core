@@ -62,6 +62,7 @@ Sem pesquisa web, sem Vane, só modelos locais:
 - [Vane + SearXNG](docs/adr/0004-vane-searxng.md)
 - [Modo privado total](docs/adr/0005-modo-privado-total.md)
 - [Wearable cliente fino](docs/adr/0006-wearable-cliente-fino.md)
+- [Harness YBY (agentes)](docs/adr/0008-yby-harness.md)
 
 ## Documentação
 
@@ -71,6 +72,7 @@ Sem pesquisa web, sem Vane, só modelos locais:
 - [Segurança](docs/seguranca.md)
 - [Backup](docs/backup.md)
 - [Roadmap](docs/roadmap.md)
+- [Harness YBY](docs/yby-harness.md)
 - Docs de produto (watch/voice): [docs/yby-product-brief-v0.1.md](docs/yby-product-brief-v0.1.md), [docs/yby-os-architecture-v0.2.md](docs/yby-os-architecture-v0.2.md), [docs/yby-voice-v0.1.md](docs/yby-voice-v0.1.md)
 
 ## n8n — importar workflows

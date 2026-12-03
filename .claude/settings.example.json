@@ -1,0 +1,18 @@
+{
+  "$comment": "Exemplo YBY fail-closed. Nao copiar settings de terceiros. Nao commitar secrets. Renomear para settings.json so apos aceite humano.",
+  "telemetry": false,
+  "permissions": {
+    "defaultMode": "ask",
+    "allow": [],
+    "deny": [
+      "Browser",
+      "ComputerUse"
+    ]
+  },
+  "yby": {
+    "privateModeRespectsEnv": true,
+    "skillsNeverAutoApprove": true,
+    "marketplaceInstall": false,
+    "preferredLocalModelHint": "ollama"
+  }
+}

@@ -63,3 +63,8 @@ Ver [ADR 0005](adr/0005-modo-privado-total.md) e [seguranca.md](seguranca.md).
 ## Wearable
 
 O ESP32 será cliente fino. Ver [ADR 0006](adr/0006-wearable-cliente-fino.md).
+
+## Harness de agentes (dev)
+
+Scaffold `.claude/` + [yby-harness.md](yby-harness.md) / [ADR 0008](adr/0008-yby-harness.md).
+Não altera Compose nem o runtime `app/` por si só.

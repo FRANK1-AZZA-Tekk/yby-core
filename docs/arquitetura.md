@@ -62,7 +62,19 @@ Ver [ADR 0005](adr/0005-modo-privado-total.md) e [seguranca.md](seguranca.md).
 
 ## Wearable
 
-O ESP32 será cliente fino. Ver [ADR 0006](adr/0006-wearable-cliente-fino.md).
+O ESP32 será cliente fino. Firmware canônico: [yby-watch](https://github.com/FRANK1-AZZA-Tekk/yby-watch). Ver [ADR 0006](adr/0006-wearable-cliente-fino.md).
+
+## Ecossistema (fronteiras)
+
+| Repo | Papel |
+|---|---|
+| [YBY](https://github.com/FRANK1-AZZA-Tekk/YBY) | Hub produto / ADRs de fronteira |
+| **yby-core** (este) | Compose canônico + orch/HITL |
+| [yby-seed](https://github.com/FRANK1-AZZA-Tekk/yby-seed) | CLI `ask`, safety, vault, voz |
+| [yby-watch](https://github.com/FRANK1-AZZA-Tekk/yby-watch) | Firmware |
+| [yby-seed-local](https://github.com/FRANK1-AZZA-Tekk/yby-seed-local) | Benches; Compose local deprecated |
+
+Compose SoT: [compose-canonico.md](compose-canonico.md). SEED não absorve Core (D7). Integração futura por API/processo.
 
 ## Harness de agentes (dev)
 

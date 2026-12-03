@@ -21,8 +21,9 @@ Usuário (navegador na LAN / localhost)
         └────────────────┘
 ```
 
-O orquestrador FastAPI/LangGraph em `app/` permanece no repositório para
-fases futuras; **não** faz parte do Compose da Fase 1.
+O orquestrador FastAPI/LangGraph em `app/` **não** sobe no Compose da Fase 1.
+Ele consome os serviços via ports HTTP (`MemoryPort`, `KnowledgePort`, `SearchPort`).
+Detalhes: [orquestrador.md](orquestrador.md), [memoria.md](memoria.md), [ADR 0007](adr/0007-core-orquestrador-seed-runtime.md).
 
 Camada futura de decisões tipadas (`app/decisions/`, Jev opcional): ver
 [ADR 0009](adr/0009-jev-camada-opcional-decisoes.md) e

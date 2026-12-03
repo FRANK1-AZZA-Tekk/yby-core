@@ -53,17 +53,41 @@ privado. Telemetria **default off**.
 - Requer hardware, modelo (tools + contexto amplo) e isolamento adequados
 - Nod permanece referência, não dependência do Compose
 
+## Orquestrador `app/` (este incremento)
+
+Alinha o LangGraph ao cérebro Docker. Ownership: [ADR 0007](adr/0007-core-orquestrador-seed-runtime.md).
+
+### Fase A — Memória e contratos
+
+- Ports `Memory` / `Knowledge` / `Search`
+- Checkpointer + `thread_id` de cliente
+- Mem0 real (sem vetor zero); Open Notebook como KB
+
+### Fase B — Roteamento
+
+- `RouteDecision` Pydantic (`chat|memory|research|knowledge|firmware|automation`)
+- Ladder local-first; cloud só com `allow_cloud` + research + não-privado
+
+### Fase C — Segurança
+
+- Approval gate HITL (`interrupt` + `/approvals/{thread_id}`)
+- MQTT allowlist; auth opcional; audit via decisões no state
+- Path sandbox `~/yby` (ou `YBY_ALLOWED_ROOT`)
+
+### Fase D — Voz (PC/gateway)
+
+- `POST /voice/turn` — transcript → Core → texto TTS
+- Política: captura no gateway; clone de voz só com consentimento
+- ESP32 como **cliente fino** (áudio, UI, transporte); firmware em **`yby-watch`**
+
+### Fase E — Wearable (cliente fino)
+
+- `POST /wearable/notify|confirm|sync`
+- Sem LLM no wrist; confirm reusa o mesmo HITL
+
 ## Fase 2 — Memória (produto)
 
-- Documentar fluxo completo em `docs/memoria.md`
-- Evitar duplicação Open WebUI / Mem0 / Open Notebook
-- Gateway só se Mem0 não bastar
-
-## Fase 3 — Pesquisa e RAG
-
-- Classificação de intenção
-- Personas YBY em `config/open-webui/personas/`
-- Roteamento: Notebook vs Vane vs Mem0 vs n8n
+Continua as fases A–D de Memória acima, com contratos e testes Mem0 ≠ RAG.
 
 ## Fase 3.25 — Harness de agentes (dev)
 
@@ -81,32 +105,12 @@ privado. Telemetria **default off**.
 - Proibido em `YBY_PRIVATE_MODE=true`; sem Compose; sem PII; telemetria off
 - Implementação de código só após aceite explícito das fases P1+
 
-
 ## Fase 4 — Automações
 
 - Workflows n8n exportáveis (lembrete, ideia, reunião, backup, health…)
 - Cloud (Gmail/Calendar) só com autorização explícita e **API estruturada**
   (nunca browser/scraping) — ver ADR 0008
-
-## Fase 5 — Voz local
-
-- STT / TTS locais
-- Integração inicial com Open WebUI
-- Política de voz em `docs/seguranca.md`
-
-## Fase 6 — Wearable (referência)
-
-- ESP32 como **cliente fino** (áudio, UI, transporte)
-- Firmware canônico em **`yby-watch`**; Core só contrato
-- Doc `docs/wearable.md`
-- Processamento no YBY Core
-
-## Fase 7 — Segurança e acesso remoto
-
-- Rede local reforçada
-- VPN (ex.: Tailscale) opcional
-- Sem exposição direta de serviços à internet pública
-- Telemetria continua default off (ADR 0008)
+- STT/TTS locais na stack; doc wearable + VPN (Tailscale) opcional
 
 ## Princípios permanentes
 
@@ -120,3 +124,4 @@ privado. Telemetria **default off**.
 8. Telemetria default off; privado sem browser agent
 9. Nod = referência apenas ([ADR 0008](adr/0008-nod-privacidade-e-limites-do-yby.md))
 10. Jev (se existir) é opcional, nunca barreira única de segurança
+11. Core orquestra; SEED = runtime CLI/safety ([ADR 0007](adr/0007-core-orquestrador-seed-runtime.md))

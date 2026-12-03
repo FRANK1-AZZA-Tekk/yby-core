@@ -112,6 +112,20 @@ Sem pesquisa web, sem Vane, só modelos locais:
 - [Plano integração Jev (opcional)](docs/jev-integration-plan.md)
 - Docs de produto (watch/voice): [docs/yby-product-brief-v0.1.md](docs/yby-product-brief-v0.1.md), [docs/yby-os-architecture-v0.2.md](docs/yby-os-architecture-v0.2.md), [docs/yby-voice-v0.1.md](docs/yby-voice-v0.1.md)
 
+## Orquestrador LangGraph (`app/`)
+
+API fina que fala com a stack Docker (Mem0, Qdrant, SearXNG, Open Notebook).
+Não substitui o Open WebUI; serve HITL, voz (texto) e wearable.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+YBY_ROUTER_MODE=heuristic uvicorn app.main:app --host 127.0.0.1 --port 8000
+pytest
+```
+
+Docs: [orquestrador.md](docs/orquestrador.md) · [memoria.md](docs/memoria.md) · [ADR 0007](docs/adr/0007-core-orquestrador-seed-runtime.md)
+
 ## n8n — importar workflows
 
 Na Fase 1 a pasta `config/n8n/workflows/` está reservada.

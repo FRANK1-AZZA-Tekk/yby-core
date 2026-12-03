@@ -3,7 +3,9 @@
 Status: **proposta + scaffold documental** (sem instalar plugins, sem deps,
 sem runtime, sem Compose).
 
-ADR: [0008-yby-harness.md](adr/0008-yby-harness.md)
+ADR: [0010-yby-harness.md](adr/0010-yby-harness.md)
+
+Numeração: **0010** (0007 Core/SEED; 0008 Nod; 0009 Jev — PRs abertos).
 
 Princípio: **Function over Form**.
 
@@ -161,7 +163,7 @@ Estado atual relevante:
     └── yby-eval-prompt.md
 
 docs/
-├── adr/0008-yby-harness.md
+├── adr/0010-yby-harness.md
 ├── yby-harness.md            # este documento
 └── evals/                    # futuro: fixtures de prompt (P2+)
     └── README.md
@@ -294,7 +296,7 @@ Não enfraquecer testes de runtime para “passar o harness”.
 
 | Fase | Entrega | Aceite |
 |---|---|---|
-| **H0** (esta) | ADR 0008 + este doc + stubs `.claude/` + evals README | Sem plugins, sem runtime change |
+| **H0** (esta) | ADR 0010 + este doc + stubs `.claude/` + evals README | Sem plugins, sem runtime change |
 | **H1** | Preencher skills com procedures concretas do core | Agente segue ADRs sem explorar demais |
 | **H2** | `docs/evals/prompts` + rubric mínima Ollama | 1 suite local verde |
 | **H3** | Espelhar índice no `yby-seed` / produto YBY (links) | Sem duplicar safety |
@@ -318,7 +320,7 @@ desenvolver YBY.
 
 ## 9. Entregáveis desta rodada
 
-- ADR 0008
+- ADR 0010
 - Este plano
 - Scaffold `.claude/**` (stubs YBY)
 - `docs/evals/README.md`

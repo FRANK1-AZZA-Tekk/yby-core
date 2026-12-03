@@ -19,7 +19,7 @@
 
 ## Fase 3.25 — Harness de agentes (dev)
 
-- Planejamento: [ADR 0008](adr/0008-yby-harness.md) e [yby-harness.md](yby-harness.md)
+- Planejamento: [ADR 0010](adr/0010-yby-harness.md) e [yby-harness.md](yby-harness.md)
 - Scaffold `.claude/` (skills/agents/hooks/commands) **sem** instalar plugins
 - Skills nunca auto-aprovam; privado sem browser agent; telemetria off
 - Evals de prompt locais em `docs/evals/` (fases H2+)

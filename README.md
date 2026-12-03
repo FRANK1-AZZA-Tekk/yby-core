@@ -62,7 +62,7 @@ Sem pesquisa web, sem Vane, só modelos locais:
 - [Vane + SearXNG](docs/adr/0004-vane-searxng.md)
 - [Modo privado total](docs/adr/0005-modo-privado-total.md)
 - [Wearable cliente fino](docs/adr/0006-wearable-cliente-fino.md)
-- [Harness YBY (agentes)](docs/adr/0008-yby-harness.md)
+- [Harness YBY (agentes)](docs/adr/0010-yby-harness.md)
 
 ## Documentação
 

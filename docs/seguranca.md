@@ -34,7 +34,7 @@ O scaffold `.claude/` orienta agentes de código. Regras:
 - Modo privado: harness deve negar browser/computer-use.
 - Telemetria default off; ver `settings.example.json` (exemplo, não ativo).
 
-Detalhe: [yby-harness.md](yby-harness.md), [ADR 0008](adr/0008-yby-harness.md).
+Detalhe: [yby-harness.md](yby-harness.md), [ADR 0010](adr/0010-yby-harness.md).
 
 ## Política de voz (preparação — Fase 5)
 

@@ -7,3 +7,5 @@
 **Ação:** deny + mensagem auditável sem PII.
 
 **Não é:** substituto de firewall; é cinto no harness do agente.
+
+**Desativação:** não instalar o hook; `hooksEnabled=false` no settings local.

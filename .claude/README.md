@@ -3,7 +3,7 @@
 Scaffold documental para agentes de desenvolvimento. **Function over Form.**
 
 - Plano completo: [docs/yby-harness.md](../docs/yby-harness.md)
-- ADR: [docs/adr/0008-yby-harness.md](../docs/adr/0008-yby-harness.md)
+- ADR: [docs/adr/0010-yby-harness.md](../docs/adr/0010-yby-harness.md)
 - Pre-flight: [PREFLIGHT.md](PREFLIGHT.md)
 
 ## Regras

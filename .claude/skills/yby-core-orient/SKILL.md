@@ -1,7 +1,8 @@
 ---
 name: yby-core-orient
 description: Orientar agentes no yby-core — Compose Fase 1 vs app/ orquestrador, ADRs, redes Docker, portas localhost.
-version: 0.1.0
+version: 0.1.1
+auto_approve: false
 ---
 
 # YBY Core — orientação
@@ -19,9 +20,17 @@ orquestrador estiver ambíguo.
 3. **ADRs:** `docs/adr/` — Mem0 ≠ RAG, n8n = mãos, privado total, wearable fino.
 4. **Harness:** `docs/yby-harness.md` e esta pasta `.claude/`.
 
+## Segurança
+
+- **Nunca auto-aprova** ações (`auto_approve: false`).
+- **Permitido:** leitura de docs/código; sugerir `./scripts/healthcheck.sh`.
+- **Proibido:** write/MQTT/pio/shell/browser; editar Compose sem ADR+humano;
+  acessar Mem0/credenciais; aprovar HIGH/CRITICAL.
+- **HITL:** qualquer mudança de rede, portas ou secrets → humano.
+- Ver [_COMMON_SECURITY.md](../_COMMON_SECURITY.md).
+
 ## Regras
 
 - Diff mínimo; Function over Form.
 - Não expor portas; não commitar `.env`.
-- Skills não concedem permissão.
 - Ler `docs/arquitetura.md` e `docs/seguranca.md` antes de mudanças de rede/dados.

@@ -31,6 +31,9 @@ Decisões de **infraestrutura / Compose / orquestração**. ADRs de **produto/fr
 | [0008](0008-nod-privacidade-e-limites-do-yby.md) | Nod como referência; privacidade/HITL/limites | Aceito |
 | [0009](0009-jev-camada-opcional-decisoes.md) | Jev opcional (decisões tipadas) | Aceito |
 | [0010](0010-yby-harness.md) | Harness YBY (agentes) | Aceito |
+| [0011](0011-a2a-a2ui-nao-migrar.md) | Não migrar ADK/AX; A2A/A2UI estudo (cockpit) | Aceito |
+
+Mapa Gemini/Google: [../integrations/GOOGLE-GEMINI-REPOS-MAP.md](../integrations/GOOGLE-GEMINI-REPOS-MAP.md).
 
 ## Colisões de numeração (produto ≠ stack)
 

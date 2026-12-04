@@ -7,6 +7,12 @@ auto_approve: false
 
 # HITL YBY
 
+## Definition of Done
+
+- Nenhuma ação HIGH/CRITICAL marcada como aprovada por esta skill.
+- Risco classificado com ponteiro para policy/SEED; evidência no state ou doc.
+- Ver [CONSTRAINTS](https://github.com/FRANK1-AZZA-Tekk/yby-seed/blob/main/docs/CONSTRAINTS.md) (espelho seed).
+
 ## Quando usar
 
 Ferramentas com efeito (write, MQTT, n8n, flash, cloud, calendário).

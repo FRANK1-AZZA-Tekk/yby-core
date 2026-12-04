@@ -7,6 +7,12 @@ auto_approve: false
 
 # Risco de ferramentas (`app/tools`)
 
+## Definition of Done
+
+- Matriz de risco citada; skill **não** invoca tools de efeito.
+- `auto_approve` permanece `false`.
+- Evidência: classificação alinhada a `app/policy` / HITL.
+
 | Tool | Risco | Controle |
 |---|---|---|
 | `read_yby_file` | Médio (PII) | Allowlist `~/yby`; não reenviar a cloud |

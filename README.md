@@ -28,13 +28,13 @@ YBY documenta o produto; o resto é arquivo.
 |---|---|
 | [YBY](https://github.com/FRANK1-AZZA-Tekk/YBY) | Produto / ADRs de fronteira |
 | **yby-core** (este) | **Compose canônico** + orch/HITL |
-| [yby-seed](https://github.com/FRANK1-AZZA-Tekk/yby-seed) | CLI `ask`, safety, vault, voz local |
+| [yby-seed](https://github.com/FRANK1-AZZA-Tekk/yby-seed) | CLI `ask`, safety, vault, voz local, **hub Watch** (contratos MQTT) |
 | [yby-watch](https://github.com/FRANK1-AZZA-Tekk/yby-watch) | Firmware (cliente fino) |
 | [yby-seed-local](https://github.com/FRANK1-AZZA-Tekk/yby-seed-local) | Benchmarks (Compose local deprecated) |
 
-ADRs de **stack** neste repo: [0001](docs/adr/0001-mem0-nao-e-rag.md)–[0006](docs/adr/0006-wearable-cliente-fino.md) e [0010](docs/adr/0010-yby-harness.md) (harness). ADRs de **produto/fronteira**: [YBY/docs/adr](https://github.com/FRANK1-AZZA-Tekk/YBY/tree/main/docs/adr) — números iguais **não** são o mesmo documento.
+ADRs de **stack** neste repo: [0001](docs/adr/0001-mem0-nao-e-rag.md)–[0011](docs/adr/0011-a2a-a2ui-nao-migrar.md) (índice em [docs/adr/README.md](docs/adr/README.md)). ADRs de **produto/fronteira**: [YBY/docs/adr](https://github.com/FRANK1-AZZA-Tekk/YBY/tree/main/docs/adr) — números iguais **não** são o mesmo documento.
 
-Compose SoT: [docs/compose-canonico.md](docs/compose-canonico.md). O `ask` do SEED **não** depende deste Compose hoje.
+Compose SoT: [docs/compose-canonico.md](docs/compose-canonico.md). O `ask` do SEED **não** depende deste Compose hoje. Hub Watch = **yby-seed** ([WATCH_CONTRACTS](https://github.com/FRANK1-AZZA-Tekk/yby-seed/blob/main/docs/WATCH_CONTRACTS.md)); `app/wearable` aqui é orch experimental (ADR 0006 adendo).
 
 
 ## O que sobe na Fase 1

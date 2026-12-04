@@ -38,7 +38,7 @@ START → route → agent ⇄ gate_tools → tools → agent → finalize → EN
 
 - `create_reminder` — local + webhook n8n opcional (low)
 - `create_calendar_event` — HITL high
-- `vibrate_watch` — MQTT `yby/watch/vibrate` com allowlist (low)
+- `vibrate_watch` — MQTT canônico `yby/nodes/twatch/cmd` (`haptic_pulse`); alias legado `yby/watch/vibrate` só em dual-publish transitório (SoT: seed WATCH_CONTRACTS)
 
 Audit append-only: `~/yby/logs/audit.jsonl` ou `YBY_AUDIT_LOG_PATH`.
 

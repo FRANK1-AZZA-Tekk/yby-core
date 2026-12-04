@@ -21,11 +21,23 @@ Ver [README](../README.md) e [instalacao.md](instalacao.md). Portas apenas em `1
 | Camada | Onde | Nota |
 |---|---|---|
 | Compose / Mem0 / RAG / n8n | **yby-core** | stack local |
-| CLI `ask` / safety / vault / voz local | **yby-seed** | o `ask` **não** depende do Core hoje |
+| CLI `ask` / safety / vault / voz local / hub Watch | **yby-seed** | o `ask` **não** depende do Core hoje |
 | Firmware | **yby-watch** | nunca sobe LLM/browser |
-| Integração futura | API / processo / MQTT | sem absorver árvores (SEED D7) |
+| Integração | API / processo / MQTT | sem absorver árvores (SEED D7); SoT MQTT Watch = seed WATCH_CONTRACTS |
 
-Runtime safety permanece no SEED. Policies/HITL de orquestração (PR #3) não substituem `src/safety`. Jev/Nod: docs/flags off até aceite explícito (PRs #4/#6).
+Runtime safety permanece no SEED. Policies/HITL de orquestração não substituem `src/safety`. Jev/Nod: docs/flags off até aceite explícito.
+
+## Colisão de portas (aviso)
+
+Se subir o Compose **canônico** (este repo) **e** o Compose opcional do `yby-seed` / orch `uvicorn` ao mesmo tempo:
+
+| Porta | Uso canônico (yby-core) | Conflito típico |
+|---|---|---|
+| `6333` | Qdrant | Qdrant no `yby-seed/docker-compose.yml` |
+| `8000` | SurrealDB | Cockpit/orch seed proxy `127.0.0.1:8000` |
+| `1883` | (não no Compose Fase 1) | Mosquitto mesh no seed `--profile mesh` |
+
+**Regra:** um dono por porta. Prefira só o Compose deste repo para a stack Fase 1; use o Compose do seed só para mesh/RAG legado com `YBY_BIND_HOST` e portas remapeadas.
 
 ## Relação com privacidade
 

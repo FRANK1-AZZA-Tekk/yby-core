@@ -1,0 +1,2 @@
+# Dev / CI only — não necessário no runtime Compose/app.
+pytest>=8.0

@@ -3,6 +3,7 @@
 > **SoT visual (decisão 1A + 2):** monócromo U0 — mesma paleta que
 > [yby-seed `docs/ui/DESIGN.md`](https://github.com/FRANK1-AZZA-Tekk/yby-seed/blob/main/docs/ui/DESIGN.md)
 > e `YBY_HEX_*` em yby-watch.  
+> **Contratos MQTT Watch:** [yby-seed WATCH_CONTRACTS](https://github.com/FRANK1-AZZA-Tekk/yby-seed/blob/main/docs/WATCH_CONTRACTS.md) (este doc não é SoT de tópicos).  
 > **Rejeitado:** Atmospheric Glass / glassmorphism, roxo, glow, Zero green `#00FF66`,
 > ciano/magenta de rascunhos anteriores.  
 > Este documento cobre glanceability do wearable e superfícies hub; não autoriza

@@ -27,7 +27,7 @@ Decisões de **infraestrutura / Compose / orquestração**. ADRs de **produto/fr
 | [0004](0004-vane-searxng.md) | Vane + SearXNG | Aceito |
 | [0005](0005-modo-privado-total.md) | Modo privado total | Aceito |
 | [0006](0006-wearable-cliente-fino.md) | Wearable cliente fino | Aceito |
-| *0007* | *Lacuna — reservada para fronteira Core↔SEED / orch (PR #3); não inventar agora* | — |
+| [0007](0007-core-orquestrador-seed-runtime.md) | Fronteira Core orquestrador ↔ SEED runtime | Aceito |
 | [0008](0008-nod-privacidade-e-limites-do-yby.md) | Nod como referência; privacidade/HITL/limites | Aceito |
 | [0009](0009-jev-camada-opcional-decisoes.md) | Jev opcional (decisões tipadas) | Aceito |
 | [0010](0010-yby-harness.md) | Harness YBY (agentes) | Aceito |
@@ -50,4 +50,6 @@ Mapa Gemini/Google: [../integrations/GOOGLE-GEMINI-REPOS-MAP.md](../integrations
 
 Temas relacionados (sem colisão de número útil): YBY [0007 Nod](https://github.com/FRANK1-AZZA-Tekk/YBY/blob/main/docs/adr/0007-nod-referencia.md) ↔ Core 0008; Core 0010 só existe na árvore stack.
 
-Data do índice cruzado: 2026-12-03.
+Colisão útil: produto YBY [0005 fronteira Core×SEED](https://github.com/FRANK1-AZZA-Tekk/YBY/blob/main/docs/adr/0005-fronteira-core-seed.md) ↔ stack [0007](0007-core-orquestrador-seed-runtime.md) (documentos distintos).
+
+Data do índice cruzado: 2026-12-04.

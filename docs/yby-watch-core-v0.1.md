@@ -1,5 +1,8 @@
 # YBY WATCH CORE v0.1
 
+> **Contratos hub-side (MQTT/Pydantic) SoT:** [yby-seed WATCH_CONTRACTS.md](https://github.com/FRANK1-AZZA-Tekk/yby-seed/blob/main/docs/WATCH_CONTRACTS.md).  
+> Este doc é referência de produto/engenharia wearable; **não** substitui o hub seed nem o firmware em yby-watch. Ver ADR 0006 adendo.
+
 ## Objetivo
 
 Entregar a base estável do YBY no LilyGO T-Watch S3 Plus.

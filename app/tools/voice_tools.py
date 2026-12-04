@@ -91,25 +91,55 @@ def create_calendar_event(title: str, when: str, duration_minutes: int = 30) -> 
 
 @tool
 def vibrate_watch(pattern: str = "short", message: str = "") -> str:
-    """Solicita vibração no wearable via MQTT allowlist (yby/watch/vibrate)."""
+    """Solicita vibração no wearable via MQTT canônico (WATCH_CONTRACTS).
+
+    Publica em `yby/nodes/twatch/cmd` com `command=haptic_pulse` e, em
+    dual-publish transitório, no alias legado `yby/watch/vibrate`.
+    """
+    from app.watch_topics import TOPIC_TWATCH_CMD, TOPIC_WATCH_VIBRATE_LEGACY
+
     settings = get_settings()
-    topic = "yby/watch/vibrate"
+    topic = TOPIC_TWATCH_CMD
     if not mqtt_topic_allowed(topic, settings.mqtt_allow_patterns):
         return f"Erro: tópico '{topic}' fora da allowlist."
-    payload = {
-        "pattern": pattern or "short",
+    now = time.time()
+    pattern_s = pattern or "short"
+    # Payload alinhado a TWatchCommand (seed); pattern via text.
+    text = (message or pattern_s)[:160]
+    canonical_payload = {
+        "command": "haptic_pulse",
+        "text": text,
+        "accent_color": "#FFFFFF",
+        "state": None,
+        "timestamp": now,
+    }
+    legacy_payload = {
+        "pattern": pattern_s,
         "message": (message or "")[:200],
-        "ts": time.time(),
+        "ts": now,
     }
     try:
         response = httpx.post(
             settings.mqtt_http_url,
-            json={"topic": topic, "payload": payload},
+            json={"topic": topic, "payload": canonical_payload},
             timeout=5.0,
         )
         response.raise_for_status()
-        return f"Vibração solicitada no tópico {topic} (pattern={payload['pattern']})."
+        # Dual-publish legado (best-effort; não falha a tool se alias cair).
+        if mqtt_topic_allowed(TOPIC_WATCH_VIBRATE_LEGACY, settings.mqtt_allow_patterns):
+            try:
+                httpx.post(
+                    settings.mqtt_http_url,
+                    json={
+                        "topic": TOPIC_WATCH_VIBRATE_LEGACY,
+                        "payload": legacy_payload,
+                    },
+                    timeout=5.0,
+                ).raise_for_status()
+            except httpx.HTTPError:
+                pass
+        return f"Vibração solicitada no tópico {topic} (pattern={pattern_s})."
     except httpx.HTTPError as exc:
         # Fallback: fila local para /wearable/sync drenar depois.
-        path = _persist("vibrate", payload)
+        path = _persist("vibrate", canonical_payload)
         return f"MQTT indisponível ({exc}); vibração enfileirada em {path.name}."
